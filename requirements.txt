@@ -1,0 +1,13 @@
+torch
+torchvision
+segmentation-models-pytorch
+transformers
+albumentations
+pycocotools
+opencv-python
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+tqdm
