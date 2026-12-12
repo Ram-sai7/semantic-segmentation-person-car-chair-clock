@@ -8,6 +8,14 @@ Pixel-level semantic segmentation of **4 object classes (person, car, chair, clo
 
 ---
 
+## Repository contents
+| File | What it is |
+|---|---|
+| [`Code`](Code) | Link to the full Google Colab notebook (EDA → pre-processing → training → evaluation → Gemini test) |
+| [`Figures.zip`](Figures.zip) | All plots produced by the notebook (EDA, experiment curves, test results, error analysis, Gemini predictions) |
+| [`requirements.txt`](requirements.txt) | Python packages needed to run the notebook outside Colab |
+| [`LICENSE`](LICENSE) | Licence for this repository |
+
 ## Highlights
 - **Pre-processing tool** that merges three annotation formats (COCO polygons, compressed RLE, crowd RLE) into 5-class semantic masks. It paints the largest objects first, so small objects such as clocks are not hidden by bigger ones behind them.
 - **Three experiments**: architecture → loss function → data augmentation. Each one builds on the winner of the previous one.
@@ -25,8 +33,6 @@ Pixel-level semantic segmentation of **4 object classes (person, car, chair, clo
 
 Clock is the hardest class: it appears in only 48 images and is about **631× rarer than background** at pixel level.
 The dataset is **not included** in this repo because the images come from [COCO](https://cocodataset.org) and [ADE20K](https://groups.csail.mit.edu/vision/datasets/ADE20K/), which have their own licences.
-
-<p align="center"><img src="figures/eda_03_pixels_sizes_cooccurrence.png" width="90%"></p>
 
 ## Models
 | Model | Type | Params |
@@ -59,14 +65,14 @@ Evaluation uses **IoU per class** and **mIoU over the 4 object classes**, becaus
 | *Zero-shot DeepLabV3-R50 (COCO/VOC)* | 0.511 | 0.848 | 0.782 | 0.413 | 0.000 (no clock class) |
 | *Zero-shot SegFormer-B2 (ADE20K)* | 0.598 | 0.735 | 0.799 | 0.446 | 0.412 |
 
-<p align="center"><img src="figures/final_01_test_overview.png" width="95%"></p>
+📊 The plots behind these numbers are in [`Figures.zip`](Figures.zip): `final_01_test_overview.png`, `final_02_confusion.png`, `final_03_size_analysis.png` and `final_05_qualitative.png`.
 
 ### Key findings
 - **The transformer won clearly.** SegFormer beat both CNNs. The U-Net never learned the clock class at all (IoU 0.00).
 - **The validation and test sets disagreed.** Weighted CE was best on validation (0.659), but plain CE was best on test (0.648). The test set has only 8 clock images, so a few images swing the clock IoU, and therefore the mean, a lot.
 - **Copy-paste did not help.** Pasted clocks have no realistic context (lighting, wall, scale), and the bank had only 32 unique clocks, so the model probably memorised them.
 - **Look-alike classes cause the errors.** 94% of truck pixels were predicted as *car*, and 18% of table pixels as *chair*. These are reasonable mistakes, because trucks and tables count as background in this task.
-- **Small objects are the weak point** for every model (see `figures/final_03_size_analysis.png`).
+- **Small objects are the weak point** for every model.
 - The zero-shot baselines are strong but may be **optimistic**: they were pre-trained on the same datasets this one was drawn from.
 
 ## Generalisation to Gemini images
@@ -76,22 +82,16 @@ Ten images were generated with Gemini: realistic photos, a watercolour, an Impre
 - It did well on realistic photos and the Impressionist painting. It struggled with the **pencil sketch** (missed person and car) and **small background cars**.
 - Mean confidence fell from **0.958 on real test images to 0.921 on Gemini images**. The lowest was on paintings, which suggests the model relies partly on photographic texture.
 
-<p align="center"><img src="figures/gemini_01_predictions.png" width="95%"></p>
-
-## Repository structure
-```
-├── Semantic_Segmentation_Notebook.ipynb   # full pipeline: EDA → training → evaluation → Gemini test
-├── figures/                               # all plots produced by the notebook
-├── requirements.txt
-└── README.md
-
+📊 See `gemini_01_predictions.png` and `gemini_02_confidence_shift.png` in [`Figures.zip`](Figures.zip).
 
 ## How to run
-1. Click **Open in Colab** above and select *Runtime → Change runtime type → T4 GPU*.
-2. Upload the dataset zip to Google Drive. You'll need the course dataset or your own COCO-format data with the same 4 classes.
-3. Edit `ZIP_PATH` in the data-location cell, then *Runtime → Run all*.
-4. Training all runs takes about 60–80 minutes. Finished runs are saved to Drive and skipped on re-run.
-5. To test your own images, upload them in Section 9.
+1. Open the notebook from the **Open in Colab** badge above (or the link in [`Code`](Code)), then *File → Save a copy in Drive*.
+2. Select *Runtime → Change runtime type → T4 GPU*.
+3. Upload the dataset zip to Google Drive (the course dataset, or your own COCO-format data with the same 4 classes) and edit `ZIP_PATH` in the data-location cell.
+4. *Runtime → Run all*. Training all runs takes about 60–80 minutes. Finished runs are saved to Drive and skipped on re-run.
+5. To test your own images, upload them in Section 9 of the notebook.
+
+To run locally instead: `pip install -r requirements.txt`, then open the downloaded `.ipynb` in Jupyter. The Google Drive cells will need small path changes.
 
 ## Limitations and future work
 - Small dataset (490 training images) and a single random seed per run. Repeating with several seeds would give confidence intervals.
@@ -110,3 +110,6 @@ Ten images were generated with Gemini: realistic photos, a watercolour, an Impre
 
 ## Acknowledgements
 Course material by Dr Pedro Carrilho and colleagues. Code was developed with the help of AI coding assistants, then run, tested and analysed by me.
+
+Author
+Ram Sai Sayani
